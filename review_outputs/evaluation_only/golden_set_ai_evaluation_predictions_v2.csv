@@ -1,0 +1,51 @@
+﻿record_id,ai_relevance_label,ai_barrier_present,ai_barrier_evidence_excerpt,ai_barrier_evidence_type,extraction_schema_version,ai_model
+GP013606,Irrelevant,yes,it debit money from account without permission,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP005225,Irrelevant,yes,this app is shared my UPI Id and my password and they are also sent money to fraud person of my money this app is not secure,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP033576,Indirect,no,transfer the money is great easy.,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP006414,Irrelevant,yes,Urgent payments ke waqt app hamesha freeze ya crash ho jata hai. Server down hone ki wajah se transactions beech me atak jate hain aur 'try again' ka error aata rehta hai.,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP014233,Irrelevant,yes,it's not working normally when pay using biometric,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP017423,Irrelevant,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP006663,Irrelevant,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP059589,Irrelevant,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP005164,Irrelevant,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP117349,Irrelevant,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP010042,Irrelevant,yes,there is the problem in adding bank account,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP014296,Indirect,yes,bank server is down,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP008275,Irrelevant,yes,i am unable to recharge or pay bill when i open the option to change a number for recharge the app closes,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP008384,Irrelevant,yes,gpay app crash evertime when try to pay piped gas bill.,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP009978,Irrelevant,yes,They have suspended my account for more than a year.,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP013500,Irrelevant,yes,gpay is accessing dangerouse permissions like phone state permissions and recording audio sms,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP009753,Indirect,yes,the payment went to another person's account that does not belong to my friend. This is a serious issue because the app should clearly verify the receiver before completing the transaction. Now my money is stuck and there is no immediate solution,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP020907,Indirect,no,It is an easy and smooth money transaction experience,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP008937,Indirect,yes,everytime I'm facing payment problems,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP007902,General,yes,the recent decision to automatically include promotional or opinion-based messages in shared payment confirmations,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP012890,Direct,yes,where are the split groups??,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP013399,Irrelevant,yes,the google pay app was getting problem not opening.,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP114451,General,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP103061,General,no,splitting bills is wonderfully easy.,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP120587,Indirect,yes,payment stucks for more than two days,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP005061,Irrelevant,yes,"Location Access for payment is not necessary, its a privacy breach and means to collect personal data.",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP009390,Irrelevant,yes,my expenses becomes high,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP017887,Irrelevant,yes,My money is stuck since last 10 days and customer service is really pathetic.,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP017651,Indirect,yes,"Now, every time we want to access a group, we have to go to the search option and search for it.",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP110355,Irrelevant,yes,"Now, every time we want to access a group, we have to go to the search option and search for it.",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP004733,Indirect,yes,my gpay interface is a bug amount received and I am paying history not showing in the contact details profile not showing,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP008145,Irrelevant,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP013557,Direct,yes,"1. In groups, the expense tab keeps auto refreshing multiple times and that's very annoying experience. 2. Payments get stuck in slow network conditions while that isn't the case with other payment applications.",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP053012,Irrelevant,no,easy enable receive and transfer cash,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP020511,Irrelevant,yes,MGVCL ELECTRIC LIGHT BILL NOT SHOW THIS TIME AND NOT SHOW UPDATE GOOGLE PAY IN PLAY STORE.,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP003140,Irrelevant,yes,"when I try to pay I have to disable all accessibility feature of all installed apps and restart my phone, then only I can pay using Google pay.",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP004458,Direct,yes,"1. No search bar: There’s no search functionality to quickly find specific features, making navigation frustrating. 2. Missing notifications: I’m not receiving notifications when other members request money splits in a group. 3. Group not updating: Even after another member sends a new payment split request, the group doesn’t appear at the top of the list.",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP089257,Irrelevant,no,"It offers a smooth, fast, secure, and user-friendly experience.",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP013000,Direct,yes,4.Similar in group transactions we can input remarks of that transaction but can't input individual remarks during group transaction.,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP007360,Indirect,yes,"Payments fail frequently, money gets deducted, and customer support gives no proper solution",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP030576,Irrelevant,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP007160,Irrelevant,yes,"GPay’s notification management is frustratingly poor. You're forced to choose between receiving all notifications—including constant, unblockable promotional spam—or turning them all off and missing critical payment alerts.",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP008087,Indirect,yes,Lot of issues with the new app money is not going really fed up. I am not able to make payment there is one more problem with the gpay app,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP005278,Irrelevant,yes,this app not be delete from my device,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP094422,General,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP006069,Indirect,yes,"Gpay logged out on its own. After logging in now data is found. Transaction history, offers, bank accounts linked are not found.",explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP013287,General,yes,it's crazy that there's still not an owed feature where u can see what others owe u and what u owe them outside of groups,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP029379,General,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP048795,Supporting,unclear,,unknown,behavioral-extraction.v2,gemini-3.5-flash-lite
+GP005822,Irrelevant,yes,check balance issue,explicit,behavioral-extraction.v2,gemini-3.5-flash-lite

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Evidence Log Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "record_id",
+    "source_url",
+    "prompt_version",
+    "model_version",
+    "ai_output",
+    "human_decision",
+    "correction_reason",
+    "validation_status",
+    "validation_errors",
+    "timestamp"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "prompt_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ai_output": {
+      "type": ["object", "null"]
+    },
+    "human_decision": {
+      "type": "string",
+      "enum": ["pending", "approved", "corrected", "rejected"]
+    },
+    "correction_reason": {
+      "type": "string"
+    },
+    "validation_status": {
+      "type": "string",
+      "enum": ["passed", "failed"]
+    },
+    "validation_errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

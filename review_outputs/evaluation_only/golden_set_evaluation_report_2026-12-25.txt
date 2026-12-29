@@ -1,0 +1,49 @@
+GOOGLE PAY AI DISCOVERY ENGINE - GOLDEN-SET AGREEMENT EVALUATION
+
+Evaluation date: 2026-12-25 21:07 India Standard Time
+
+Inputs: golden_set_blind_label_FROZEN_2026-12-25.csv and golden_set_ai_evaluation_predictions_v2.csv
+
+Method: exact-label agreement with the existing 80% acceptance target; IDs and labels validated by evaluate_golden_set.
+
+Sample note: 50-record coverage-oriented evaluation sample; results are not statistically representative of all 677 approved records.
+
+AI barrier predictions were generated with gemini-3.5-flash-lite. Relevance predictions were carried over from the existing evaluator key.
+
+Relevance agreement
+Sample size: 50
+Exact agreement: 7/50 (14.0%)
+Configured target: 80.0% (met: False)
+Confusion matrix (rows=human/actual; columns=AI/predicted):
+predicted   direct  indirect  general  irrelevant  supporting
+actual                                                       
+direct           0         0        1           0           0
+indirect         2         0        2           2           0
+general          1        10        1          20           1
+irrelevant       0         1        0           6           0
+supporting       1         0        2           0           0
+Per-class results: label | support | TP | FP | FN | precision | recall
+direct | 1 | 0 | 4 | 1 | 0.0% | 0.0%
+indirect | 6 | 0 | 11 | 6 | 0.0% | 0.0%
+general | 33 | 1 | 5 | 32 | 16.7% | 3.0%
+irrelevant | 7 | 6 | 22 | 1 | 21.4% | 85.7%
+supporting | 3 | 0 | 1 | 3 | 0.0% | 0.0%
+
+Barrier agreement
+Sample size: 50
+Exact agreement: 6/50 (12.0%)
+Configured target: 80.0% (met: False)
+Confusion matrix (rows=human/actual; columns=AI/predicted):
+predicted  yes  no  unclear
+actual                     
+yes          1   0        1
+no          33   5       10
+unclear      0   0        0
+Per-class results: label | support | TP | FP | FN | precision | recall
+yes | 2 | 1 | 33 | 1 | 2.9% | 50.0%
+no | 48 | 5 | 0 | 43 | 100.0% | 10.4%
+unclear | 0 | 0 | 11 | 0 | 0.0% | n/a
+
+Interpretation cautions: Human barrier labels include only 2 Yes and 48 No, with 0 Unclear; therefore Unclear recall is not estimable and class-level barrier metrics are highly limited. Supporting relevance has support 3 in this human-labelled sample.
+
+No source rows, labels, or prediction files were modified. No additional Gemini/n8n call was made during evaluation.

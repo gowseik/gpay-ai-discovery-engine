@@ -1,0 +1,79 @@
+GOOGLE PAY AI DISCOVERY ENGINE
+50-RECORD BLIND GOLDEN-SET ANNOTATION INSTRUCTIONS
+
+Purpose
+
+Independently label each selected approved record so that later evaluation can
+compare human judgments with the existing AI classification. This is a
+coverage-oriented evaluation sample, not a statistically representative sample
+for estimating accuracy across all 677 approved records.
+
+Blindness and handling
+
+- Annotators receive only golden_set_blind_label.csv and these instructions.
+- Do not open or request files in review_outputs/evaluation_only.
+- Do not consult the app's AI labels, predictions, sentiment, extracted behavior,
+  rationale, evidence strength, or any AI-generated theme while labeling.
+- Do not use Gemini, another AI tool, or automated classification to produce
+  any human labels.
+- Keep record_id unchanged. Do not edit the original source text.
+- The selection manifest is evaluator-only. Do not give it to annotators.
+
+Fields to complete
+
+human_relevance_label:
+Choose exactly one label:
+
+- Direct: explicit shared-expense context and actual user experience or behavior.
+- Indirect: relevant payment, coordination, or reconciliation evidence without
+  explicit shared-expense context.
+- General: shared-expense feature suggestion or opinion without actual
+  settlement behavior.
+- Irrelevant: no meaningful connection to shared-expense settlement.
+- Supporting: contextual material that supports understanding but is not direct
+  customer feedback.
+
+human_barrier_present:
+Choose one:
+
+- Yes: a barrier or obstacle is explicitly supported by the source text.
+- No: the source clearly indicates no relevant barrier.
+- Unclear: the text is insufficient or ambiguous; do not infer a barrier from
+  silence.
+
+human_barrier_excerpt:
+
+- For Yes, copy the shortest useful exact substring from the original text.
+- Preserve spelling, punctuation, and casing as shown.
+- Leave blank for No or Unclear.
+- Do not rewrite a paraphrased summary as a verbatim quote. The selected
+  approved set is expected to contain verbatim review text; use text_type to
+  confirm.
+
+reviewer_notes:
+
+- Optional. Record brief ambiguity or rationale without proposing a product
+  solution.
+
+Source and evidence cautions
+
+- The approved Google Play records use a common app-listing URL, not individual
+  review permalinks. The Apple App Store record uses an app-level reviews page.
+- Use record_id, published_at, source_platform, and the supplied original text
+  together when referring to a record.
+- Counts and this sample describe the collected dataset, not all Google Pay
+  users or all people in India.
+- Public feedback can over-represent complaints and omit quietly settled
+  expenses.
+- Treat root causes as hypotheses. Do not infer motivation, group relationship,
+  or settlement outcome that the source does not state.
+
+Completion
+
+- Complete both required labels for every record; use Unclear rather than
+  forcing an unsupported barrier judgment.
+- Save a copy as CSV without changing the column names or record IDs.
+- Return the completed file to the project owner for a separate, evaluator-only
+  comparison with the AI key.
+- Do not calculate agreement or inspect AI predictions before human labeling
+  is complete.

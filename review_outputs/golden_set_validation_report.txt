@@ -1,0 +1,58 @@
+GOOGLE PAY AI DISCOVERY ENGINE
+50-RECORD BLIND GOLDEN-SET VALIDATION REPORT
+Date: 25 December 2026
+
+SAMPLING
+Population: 677 approved, analysis-eligible records.
+Excluded: 46 separately stored pending records.
+Sample size: 50.
+Seed: 20261225.
+Method: proportional stratified random sampling over existing approved relevance labels using Hamilton largest-remainder allocation; ensure at least one per observed category by transferring one slot from the largest category if needed; sample each stratum and shuffle with Pandas random_state=20261225.
+Interpretation: coverage-oriented evaluation sample, not a statistically representative estimate of dataset-wide accuracy.
+
+CATEGORY COUNTS (existing AI labels used only for stratification)
+- Direct: 4
+- Indirect: 11
+- General: 6
+- Irrelevant: 28
+- Supporting: 1
+
+VALIDATION CHECKS
+[PASS] Approved baseline loaded: 677 approved rows; 677 unique IDs
+[PASS] Template schema preserved: record_id, source_platform, published_at, source_url, text_type, text, human_relevance_label, human_barrier_present, human_barrier_excerpt, reviewer_notes
+[PASS] Exactly 50 rows: 50 rows
+[PASS] 50 unique selected IDs: 50 unique IDs
+[PASS] Every selected ID is approved: all selected IDs occur in approved eligible records
+[PASS] No pending ID overlap: 0 overlapping IDs
+[PASS] Required human-label fields are present and blank: human_relevance_label, human_barrier_present, human_barrier_excerpt, reviewer_notes
+[PASS] No AI prediction fields in blind file: blind columns are restricted to source metadata/text and human-label fields
+[PASS] Exact source preservation: source_platform: all 50 values match source by record_id
+[PASS] Exact source preservation: published_at: all 50 values match source by record_id
+[PASS] Exact source preservation: source_url: all 50 values match source by record_id
+[PASS] Exact source preservation: text_type: all 50 values match source by record_id
+[PASS] Exact source preservation: text: all 50 values match source by record_id
+[PASS] Evaluation key is separate: review_outputs\evaluation_only\golden_set_evaluation_key.csv
+[PASS] Evaluation key IDs match blind set: 50 rows in the same sample order
+[PASS] Evaluation predictions map to source: 14 model/version/prediction fields match source rows
+[PASS] Manifest has seed and selection IDs: seed and ordered selected IDs match CSV
+[PASS] Reproducibility: rerunning the sampler with seed 20261225 exactly reproduces the blind CSV
+[PASS] Manifest category counts match selected records: {"Direct": 4, "General": 6, "Indirect": 11, "Irrelevant": 28, "Supporting": 1}
+[PASS] Manifest identifies coverage-oriented sample: Coverage-oriented evaluation sample; not a statistically representative sample for estimating dataset-wide accuracy or prevalence.
+[PASS] Human instructions file exists: review_outputs\golden_set_annotation_instructions.txt
+[PASS] No accuracy calculated: evaluation key contains predictions only; no human labels or metric output exists
+[PASS] Input unchanged: GPay_Approved_Research_677_Provenance_Documented.csv: SHA-256 C8619307915D65EF027884B94ACB6827716A113161780E57CE29AFACEE880800
+[PASS] Input unchanged: GPay_Human_Review_Queue-46.csv: SHA-256 0D58BD79201EE8F4AB45496585F3BE4D02BD96A8D3AC1B6B3C91B6D05CC7B8A2
+[PASS] Input unchanged: golden_set_review_template.csv: SHA-256 38047FBA895007ED2EDDBA19BF8BEC4DE3887623CDEF22EA1519D0E05A27C420
+
+LIMITATIONS / WARNINGS
+- Supporting has one source record; it cannot support a stable class-level accuracy estimate.
+- Stratification uses existing AI relevance labels and changes the sample class proportions.
+- Approved source URLs are app/listing-level references, not individual-review permalinks.
+- Existing AI fields include friction_type, but no direct ai_barrier_present binary output. Do not infer a binary AI barrier prediction from friction_type.
+- Accuracy has not been calculated; human labels are blank.
+- Evaluation key and selection manifest are evaluator-only. Do not provide either file to annotators.
+
+Blind CSV: review_outputs\golden_set_blind_label.csv
+Evaluator-only key: review_outputs\evaluation_only\golden_set_evaluation_key.csv
+Evaluator-only selection manifest: review_outputs\evaluation_only\golden_set_selection_manifest.json
+Annotation instructions: review_outputs\golden_set_annotation_instructions.txt

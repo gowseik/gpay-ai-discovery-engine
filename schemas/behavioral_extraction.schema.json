@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shared Expense Behavioral Extraction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_id", "fields"],
+  "properties": {
+    "schema_version": {
+      "const": "behavioral-extraction.v2"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "add_reason",
+        "expected_next",
+        "settlement_stage",
+        "user_behaviour",
+        "events_between",
+        "time_to_settle",
+        "delay_reason",
+        "friction_type",
+        "settlement_method",
+        "after_settling",
+        "payer_role",
+        "self_described_role",
+        "balance_trust",
+        "off_app_talk",
+        "group_type",
+        "group_size",
+        "amount",
+        "unmet_need",
+        "ai_barrier_present"
+      ],
+      "properties": {
+        "add_reason": { "$ref": "#/$defs/evidenceField" },
+        "expected_next": { "$ref": "#/$defs/evidenceField" },
+        "settlement_stage": { "$ref": "#/$defs/evidenceField" },
+        "user_behaviour": { "$ref": "#/$defs/evidenceField" },
+        "events_between": { "$ref": "#/$defs/evidenceField" },
+        "time_to_settle": { "$ref": "#/$defs/evidenceField" },
+        "delay_reason": { "$ref": "#/$defs/evidenceField" },
+        "friction_type": { "$ref": "#/$defs/evidenceField" },
+        "settlement_method": { "$ref": "#/$defs/evidenceField" },
+        "after_settling": { "$ref": "#/$defs/evidenceField" },
+        "payer_role": { "$ref": "#/$defs/evidenceField" },
+        "self_described_role": { "$ref": "#/$defs/evidenceField" },
+        "balance_trust": { "$ref": "#/$defs/evidenceField" },
+        "off_app_talk": { "$ref": "#/$defs/evidenceField" },
+        "group_type": { "$ref": "#/$defs/evidenceField" },
+        "group_size": { "$ref": "#/$defs/evidenceField" },
+        "amount": { "$ref": "#/$defs/evidenceField" },
+        "unmet_need": { "$ref": "#/$defs/evidenceField" },
+        "ai_barrier_present": { "$ref": "#/$defs/barrierPresenceField" }
+      }
+    }
+  },
+  "$defs": {
+    "evidenceField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "evidence_excerpt", "evidence_type"],
+      "properties": {
+        "value": {
+          "type": ["string", "null"]
+        },
+        "evidence_excerpt": {
+          "type": ["string", "null"]
+        },
+        "evidence_type": {
+          "type": "string",
+          "enum": ["explicit", "inferred", "unknown"]
+        }
+      }
+    },
+    "barrierPresenceField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "evidence_excerpt", "evidence_type"],
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": ["yes", "no", "unclear"]
+        },
+        "evidence_excerpt": {
+          "type": ["string", "null"]
+        },
+        "evidence_type": {
+          "type": "string",
+          "enum": ["explicit", "unknown"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "value": {
+                "enum": ["yes", "no"]
+              }
+            },
+            "required": ["value"]
+          },
+          "then": {
+            "properties": {
+              "evidence_excerpt": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_type": {
+                "const": "explicit"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "value": {
+                "const": "unclear"
+              }
+            },
+            "required": ["value"]
+          },
+          "then": {
+            "properties": {
+              "evidence_excerpt": {
+                "type": "null"
+              },
+              "evidence_type": {
+                "const": "unknown"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
