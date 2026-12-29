@@ -1,0 +1,187 @@
+PRD: AI-Powered Discovery Engine for 
+Shared Expenses
+Draft v1 · 25 December 2026
+1. Goal
+Build an engine that analyses user feedback at scale, finds and compares opportunity areas, 
+and shows how much each finding can be trusted. It does not propose solutions.
+Business metric: Increase the percentage of shared expenses that are fully settled within 7 days of being added in Google Pay.
+
+An expense is considered fully settled when every participant's share has been paid, either through the app or recorded as paid outside the app.. Working assumption until then: 
+the share of shared expenses settled within 7 days.
+User: a product manager deciding what to investigate next.
+2. Data
+File Records Use
+Approved research (corrected) 677
+Human review queue
+QC exceptions
+Total
+46
+Default for all analysis
+Shown as pending until reviewed
+0
+723 
+Audit trail (GP017679 was corrected)
+Current AI labels: 70 Direct, 142 Indirect, 108 General, 399 Irrelevant, 4 Supporting. Themes 
+use Direct, Indirect and Supporting (216 records).
+3. Questions the engine must answer
+Existing tags only partly answer these, so a second AI pass over the 216 core records adds 
+the missing fields. Every field may be unknown , and every value needs a quote.
+Question
+Fields used
+Why add an expense, and what is expected 
+next?
+add_reason, expected_next (new)
+1 / 5
+Fields used
+Question
+What happens between adding and settling?
+Why do some settle in days and others in 
+months?
+How do people settle, and what happens 
+after?
+Who pays first or settles last, and how do 
+they describe their role?
+What is checked, trusted or doubted about 
+balances?
+What is said outside the app?
+How do group type, size and amount matter?
+Which unmet needs recur?
+settlement_stage, user_behaviour, 
+events_between (new)
+time_to_settle, delay_reason (new), 
+friction_type
+settlement_method, after_settling (new)
+payer_role, self_described_role (new)
+balance_trust (new)
+off_app_talk (new)
+group_type, group_size, amount (new)
+unmet_need (new), themes
+Where fewer than 10 records speak to a question, the screen says “Not enough evidence: 
+ask in interviews”.
+4. Workflow
+1. Gather: record source, search terms, date range and collection date for each file.
+2. Clean: remove duplicates and keep IDs.
+3. Tag: n8n with Gemini gemini-3.5-flash-lite , 5 records per request.
+4. Check: code validates required fields, allowed values and exact quotes.
+5. Review: a person approves, corrects or rejects.
+6. Theme: AI suggests 4 to 7 themes with supporting and opposing record IDs; a person 
+merges, renames or rejects them.
+7. Quantify: code, not AI, calculates counts and comparisons.
+8. Generate insights: each states a finding, evidence IDs, counter-evidence, confidence 
+and an open question.
+2 / 5
+5. Screens and modules
+Screen 1: Pulse
+• 
+• 
+• 
+Overview: record count, relevance mix, sources and processing quality.
+Data journey: animated Gather → Clean → Tag → Check → Review → Theme.
+What we cannot see: public posts lean towards complaints, and smoothly settled 
+expenses leave little trace. Show this beside every chart.
+Screen 2: Discover
+• 
+• 
+• 
+• 
+• 
+• 
+Theme explorer: theme cards with pattern, count, quotes and counter-evidence.
+Settlement journey: Add → Split → Request → Pay → Record, with barriers at each step.
+Segment comparison: group type, size, amount and role, with unknowns shown.
+Question board: the nine questions with answer, evidence and gaps.
+Evidence drawer: search, filters, original text, quote, reasoning and source link.
+Human review: approve, correct or reject, with notes and CSV export.
+Screen 3: Decide
+• 
+• 
+• 
+• 
+Opportunity comparison: ranked table and bubble chart.
+Accuracy check: AI labels against a 50-record hand-labelled sample.
+AI Evidence Log.
+Research planner: hypothesis, interview question, participant type and result.
+Test engine is a button on every screen that opens a panel and sends one review to the n8n 
+webhook.
+6. Opportunity scoring
+Rate each from 1 to 5, show the parts and let the user change the weights.
+Factor Weight Source
+Reach: share of core records 25%
+Evidence strength
+20%
+Link to the business metric
+30%
+Code
+Code
+PM judgement
+3 / 5
+Factor Weight Source
+Breadth across group types
+Confidence after validation
+10%
+15%
+Code
+PM judgement
+Counts describe this dataset, not how common a problem is among all users.
+7. Accounting for bias
+• 
+• 
+• 
+• 
+Separate complaints from neutral or positive accounts of settling.
+Interview people who settle quickly and rarely post, not only those who complain.
+Label each insight Observed, Inferred or Untested.
+Treat root causes as hypotheses until primary research confirms them.
+8. Quality validation and AI Evidence Log
+Hand-label 50 records without seeing AI labels. Proposed target: 80% agreement on 
+relevance and barrier. Below that, revise the prompt and rerun.
+Issue seen Action Check
+Loop fed itself and duplicated 
+records
+Removed the self-connection
+10 in, 10 out
+Groq free limits too low for one day
+Switched to Gemini, batched 
+by 5
+723 processed
+Authorization header rejected Fixed the credential Records parsed
+friction_type missing
+Added a strict output schema
+10-record test 
+passed
+GP017679 quote altered by AI Corrected by hand and noted Exact match
+4 / 5
+9. Design: “Midnight Ledger”
+Element Dark Bright
+Background #0A0B10 #FFFFFF
+Cards #15171F #F4F6EF
+Text #FFFFFF #0A0B10
+Accent (lemon green) #C6FF3D #C6FF3D with black text
+• 
+• 
+• 
+• 
+• 
+Navigation: floating pill bar with Pulse, Discover and Decide, plus Test engine and a 
+theme toggle.
+3D: a theme constellation where orb size shows record count, cards that tilt on hover 
+and a coin that flips while data loads.
+Motion: counters count up, journey steps light in sequence and the drawer slides in.
+Buttons: lemon green, black text, pressed-depth effect.
+Access: keyboard focus, reduced-motion support, labels as well as colour, mobile 
+layout.
+10. Prototype build and acceptance
+One HTML file with embedded data, built in this order: Screen 2 evidence and themes, 
+Screen 1, then Screen 3. Review edits are exported as CSV.
+Done when:
+• 
+• 
+• 
+• 
+• 
+Totals reconcile to 723 and pending records can be excluded.
+Every theme and insight opens its source records.
+All nine questions show an answer or a stated gap.
+Opportunities can be compared and weights changed.
+Accuracy results and the evidence log are visible.
+5 / 5

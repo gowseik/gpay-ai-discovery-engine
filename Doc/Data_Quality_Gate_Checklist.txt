@@ -1,0 +1,44 @@
+GOOGLE PAY AI DISCOVERY ENGINE
+DATA-QUALITY GATE CHECKLIST
+
+Gate status: NOT AUTOMATICALLY PASSED - HUMAN APPROVAL REQUIRED
+
+[PASS] Approved dataset contains 677 rows.
+[PASS] Approved record IDs are unique.
+[PASS] Approved original source IDs are present and unique.
+[PASS] Approved original text is present.
+[PASS] Approved publication dates are present.
+[PASS] Approved source URLs are present.
+[PASS] Approved provenance type documentation is present.
+[PASS] Approved provenance traceability notes are present.
+[PASS] Google Play URLs use the common official app listing.
+[PASS] Apple App Store uses the preserved app-level reviews page.
+[PASS] No individual review URL was fabricated.
+[PASS] Approved human_review_status is NOT_REQUIRED for all 677 records.
+[PASS] Approved AI and QC status combinations are consistent for eligibility review.
+[PASS] Queue contains 46 rows.
+[PASS] Queue record IDs are unique.
+[PASS] Queue source URLs are unique and present.
+[PASS] All 45 Reddit queue URLs are individual Reddit URLs.
+[PASS] The Medium queue URL is present.
+[PASS] Queue text is present and 46 rows are marked paraphrased_summary.
+[PASS] Queue human_review_status is PENDING_REVIEW for all 46 rows.
+[PASS] Queue review_decision is PENDING for all 46 rows.
+[PASS] Queue has no overlap with approved IDs.
+[PASS] Combined corpus contains exactly 723 unique rows.
+[PASS] Combined corpus contains no duplicate IDs.
+[PASS] Pulse uses approved and pending datasets separately.
+[PASS] Discover uses approved records only.
+[PASS] Decide excludes pending records from core evidence.
+[PASS] Review supports explicit decisions and separate export.
+[PASS] Processing status is not used as an approval override.
+[PASS] Status semantics are covered by offline tests.
+[PASS] Source CSV files were not modified.
+[PASS] No Gemini or n8n request was triggered.
+[PASS] Complete offline test suite passed.
+
+[OPEN] Revised provenance CSV is not yet the application input filename.
+[OPEN] Human approval of the baseline and revised-file integration is required.
+[OPEN] Record-level approved app URLs remain app/listing-level references.
+[OPEN] Processing-status semantics still use legacy PENDING values in source data.
+[OPEN] Golden-set creation remains blocked until gate approval.

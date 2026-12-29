@@ -1,0 +1,661 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "id": "43572285-b406-4c55-aa1b-78a046b99c76",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1y691eYEZWoowPq5epjTmGKYHRYoGzg_M",
+          "mode": "list",
+          "cachedResultName": "Final Overall Review Dataset Compressed.csv",
+          "cachedResultUrl": "https://drive.google.com/file/d/1y691eYEZWoowPq5epjTmGKYHRYoGzg_M/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        400
+      ],
+      "id": "8d134da5-69bf-49c8-8d07-c3b78c27cdad",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QZ6NWCCwdfri2sNz",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        400
+      ],
+      "id": "54d02aec-00e9-4717-9784-ed0969715d74",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nfunction getField(row, field) {\n  const key = Object.keys(row).find(k =>\n    String(k)\n      .replace(/^\\uFEFF/, '')\n      .trim()\n      .replace(/^[\"']|[\"']$/g, '') === field\n  );\n\n  return key === undefined ? undefined : row[key];\n}\n\nconst ids = items.map(item =>\n  String(getField(item.json, 'record_id') ?? '').trim()\n);\n\nconst texts = items.map(item =>\n  String(getField(item.json, 'text') ?? '').trim()\n);\n\nconst requiredFields = [\n  'record_id',\n  'source_platform',\n  'record_type',\n  'text_type',\n  'text'\n];\n\nconst missingRequired = {};\n\nfor (const field of requiredFields) {\n  missingRequired[field] = items.filter(item => {\n    const value = getField(item.json, field);\n    return value === undefined ||\n      value === null ||\n      String(value).trim() === '';\n  }).length;\n}\n\nconst uniqueIds = new Set(ids.filter(Boolean));\nconst duplicateIds = ids.length - uniqueIds.size;\n\nconst blankTextCount = texts.filter(text => !text).length;\n\nconst missingMetadata = {};\n\nfor (const field of ['language', 'country']) {\n  missingMetadata[field] = items.filter(item => {\n    const value = getField(item.json, field);\n    return value === undefined ||\n      value === null ||\n      String(value).trim() === '';\n  }).length;\n}\n\nconst validationPassed =\n  items.length === 723 &&\n  uniqueIds.size === 723 &&\n  duplicateIds === 0 &&\n  blankTextCount === 0 &&\n  Object.values(missingRequired).every(count => count === 0);\n\nreturn [{\n  json: {\n    dataset_name: 'GPay_Final_Research_Dataset_723_v1',\n    expected_records: 723,\n    total_records: items.length,\n    unique_record_ids: uniqueIds.size,\n    duplicate_id_count: duplicateIds,\n    blank_text_count: blankTextCount,\n    missing_required_fields: missingRequired,\n    missing_metadata: missingMetadata,\n    validation_status: validationPassed ? 'PASSED' : 'FAILED',\n    validation_timestamp: new Date().toISOString()\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        320
+      ],
+      "id": "15947d57-fd6a-483e-ad9d-a8a92e2bd168",
+      "name": "Validate_723_Dataset"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1584,
+        512
+      ],
+      "id": "9b650cea-efad-4553-97c1-b53813f7e4ba",
+      "name": "Gemini_AI_Classification",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 5,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FTBZZd1DK6UYRhuV",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\nconst originals = $('Loop Over Items').all();\nlet results = [];\nlet apiError = '';\n\ntry {\n  const content = response.choices?.[0]?.message?.content;\n  if (!content) throw new Error(JSON.stringify(response.error ?? response));\n  results = JSON.parse(content).results ?? [];\n} catch (error) {\n  apiError = error.message;\n}\n\nreturn originals.map((item, index) => {\n  const id = String(item.json.processing_id);\n  const { record_id, ...ai } =\n    results.find(r => String(r.record_id) === id) ?? {};\n  const ok = record_id !== undefined;\n\n  return {\n    json: {\n      ...item.json,\n      ai_classification: ai,\n      ai_model: response.model ?? 'unknown',\n      ai_status: ok ? 'PARSED' : 'FAILED',\n      ai_error: ok ? '' : (apiError || 'Record missing from AI response')\n    },\n    pairedItem: { item: 0 }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        512
+      ],
+      "id": "0bc41f2f-6b00-4c13-8662-944cd7b11ad7",
+      "name": "Parse_Groq_JSON"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1dffe951-37c5-4c78-bba8-010b7979f247",
+              "leftValue": "={{ $json.qc_status }}",
+              "rightValue": "PASSED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2000,
+        240
+      ],
+      "id": "2df0e639-e02f-40c2-966d-d03cb3afcc4f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "name": "GPay_QC_Exceptions_Pilot_RD042.csv",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/folders/1ubf4VYsu54R81cOVL4Df80cqNwkKM6Bi",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2624,
+        592
+      ],
+      "id": "cc0e112e-852e-47c8-bba1-dd14eba30789",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QZ6NWCCwdfri2sNz",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "GPay_QC_Exceptions_Pilot_RD042.csv"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        2448,
+        592
+      ],
+      "id": "44e3b417-63f3-4427-8f01-f45080156f9f",
+      "name": "Convert_QC_Exceptions_To_CSV"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        2448,
+        384
+      ],
+      "id": "5c48bae9-ce75-41ad-9034-62a7ab6dd495",
+      "name": "Convert_Approved_Records_To_CSV"
+    },
+    {
+      "parameters": {
+        "name": "GPay_Approved_Research_Pilot.csv",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/folders/1OEfrn7MBVomeM9M2AoKDFfveWNwv_Wuz",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2672,
+        384
+      ],
+      "id": "26ef6d4b-7547-4c21-afb4-d790ec7c771b",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QZ6NWCCwdfri2sNz",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nfunction getField(row, field) {\n  const key = Object.keys(row).find(k =>\n    String(k)\n      .replace(/^\\uFEFF/, '')\n      .trim()\n      .replace(/^[\"']|[\"']$/g, '') === field\n  );\n\n  return key === undefined ? undefined : row[key];\n}\n\nconst processed = items.map((item, index) => {\n  const original = item.json;\n\n  // Preserve every original source field\n  const record = { ...original };\n\n  // Normalise missing metadata without deleting records\n  for (const field of ['language', 'country']) {\n    const value = getField(original, field);\n\n    record[field] =\n      value === undefined ||\n      value === null ||\n      String(value).trim() === ''\n        ? 'unknown'\n        : value;\n  }\n\n  const recordId = String(\n    getField(original, 'record_id') ?? ''\n  ).trim();\n\n  record.processing_id = recordId || `missing_${index + 1}`;\n\n  record.batch_id =\n    `BATCH_${String(Math.floor(index / 100) + 1).padStart(3, '0')}`;\n\n  record.processing_status = 'PENDING';\n  record.prompt_version = 'V2';\n  record.model_version = 'gemini-3.5-flash-lite';\n\n  return {\n    json: record\n  };\n});\n\nreturn processed;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        496
+      ],
+      "id": "bf48dc9e-3a15-4c56-88af-e114b89f1747",
+      "name": "Preprocess_723_Records"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst record = $json;\nconst ai = record.ai_classification ?? {};\n\nconst allowed = {\n  relevance_label: [\n    'Direct', 'Indirect', 'General', 'Irrelevant', 'Supporting'\n  ],\n  sentiment: [\n    'Positive', 'Negative', 'Mixed', 'Neutral', 'Unclear'\n  ],\n  group_type: [\n    'friends', 'flatmates', 'colleagues',\n    'couples', 'family', 'travel group', 'unknown'\n  ],\n  settlement_stage: [\n    'adding', 'splitting', 'requesting',\n    'paying', 'reconciling', 'completed', 'unknown'\n  ],\n  settlement_method: [\n    'Google Pay', 'other UPI app', 'cash',\n    'bank transfer', 'multiple methods', 'unknown'\n  ],\n  evidence_strength: [\n    'Strong', 'Moderate', 'Weak', 'unknown'\n  ]\n};\n\nconst requiredFields = [\n  'relevance_label',\n  'sentiment',\n  'user_behaviour',\n  'group_type',\n  'expense_context',\n  'settlement_stage',\n  'friction_type',\n  'settlement_method',\n  'evidence_strength',\n  'evidence_quote',\n  'reasoning'\n];\n\nconst errors = [];\n\nfor (const field of requiredFields) {\n  if (\n    ai[field] === undefined ||\n    ai[field] === null ||\n    ai[field] === ''\n  ) {\n    errors.push(`Missing field: ${field}`);\n  }\n}\n\nfor (const [field, values] of Object.entries(allowed)) {\n  if (\n    ai[field] !== undefined &&\n    !values.includes(ai[field])\n  ) {\n    errors.push(`Invalid ${field}: ${ai[field]}`);\n  }\n}\n\nif (\n  ai.friction_type !== undefined &&\n  !['unknown', 'social friction', 'forgetfulness',\n    'amount disagreement', 'coordination',\n    'discoverability', 'payment friction',\n    'ledger reconciliation', 'trust'\n  ].includes(ai.friction_type)\n) {\n  errors.push(`Invalid friction_type: ${ai.friction_type}`);\n}\n\nif (\n  record.text_type === 'paraphrased_summary' &&\n  ai.evidence_quote !== 'unknown'\n) {\n  errors.push('Paraphrased summary cannot be used as a verbatim quote');\n}\n\nif (\n  ai.evidence_quote !== undefined &&\n  ai.evidence_quote !== 'unknown' &&\n  !String(record.text ?? '').includes(ai.evidence_quote)\n) {\n  errors.push('Evidence quote is not an exact substring of source text');\n}\n\nreturn {\n  json: {\n    ...record,\n    ...Object.fromEntries(requiredFields.map(f => [f, ai[f] ?? ''])),\n    qc_error_summary: errors.join('; '),\n    qc_status: errors.length === 0 ? 'PASSED' : 'REVIEW_REQUIRED',\n    qc_error_count: errors.length,\n    qc_errors: errors,\n    qc_checked: true\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        496
+      ],
+      "id": "2d5b5543-e96e-41f7-a185-800d7a2849ca",
+      "name": "Validate_AI_Output"
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1184,
+        512
+      ],
+      "id": "b134670f-3371-4755-b1ef-7e0a9e7aa2e5",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        928,
+        496
+      ],
+      "id": "5c0a8138-87cd-4719-a61e-7c1e7d0b2c42",
+      "name": "temporary test limit",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        1872,
+        752
+      ],
+      "id": "ade027aa-444f-41b3-a4bb-4cad883cb80b",
+      "name": "Wait",
+      "webhookId": "bd146e82-a84e-45d5-85d1-9d9ad7408e49"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst record = $json;\n\nconst reasons = [];\n\nif (record.qc_status !== 'PASSED') {\n  reasons.push('Technical QC failed');\n}\n\nif (record.text_type === 'paraphrased_summary') {\n  reasons.push('Verify original source; record is paraphrased');\n}\n\nreturn {\n  json: {\n    ...record,\n    human_review_required: reasons.length > 0,\n    human_review_status: reasons.length > 0\n      ? 'PENDING_REVIEW'\n      : 'NOT_REQUIRED',\n    human_review_reason: reasons.length > 0\n      ? reasons.join('; ')\n      : 'No review trigger identified'\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        320
+      ],
+      "id": "caec8212-bf06-4afc-b889-0bf9224858b2",
+      "name": "Assign_Human_Review_Status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "53519dca-2467-4b6a-8151-4afe4a5ad730",
+              "leftValue": "={{ $json.human_review_required }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2272,
+        96
+      ],
+      "id": "817e2243-d4b2-40d9-9205-3561b3afaf8d",
+      "name": "Route_Human_Review"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nreturn items.map(item => {\n  const record = item.json;\n  const ai = record.ai_classification ?? {};\n\n  return {\n    json: {\n      ...record,\n      review_record_id: record.record_id ?? 'unknown',\n      review_label: ai.relevance_label ?? 'unknown',\n      review_reason: record.human_review_reason ?? 'Manual verification required',\n      review_source_type: record.text_type ?? 'unknown',\n      review_decision: 'PENDING',\n      reviewer_notes: ''\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2496,
+        0
+      ],
+      "id": "c317ae3c-cdf5-414b-a44c-9672a8e9c4eb",
+      "name": "Human_Review_Queue"
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "GPay_Human_Review_Queue.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        2720,
+        0
+      ],
+      "id": "d4fa3cf6-3141-4ab2-bed9-97db1b1f0444",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "name": "GPay_Human_Review_Queue.csv",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/folders/16ZRQxoQ4ePyuq3uWeT_YR5jHSEA0bBm0",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2944,
+        0
+      ],
+      "id": "2f2e034a-c8fa-40a3-a051-ef1440e22edd",
+      "name": "Upload file2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QZ6NWCCwdfri2sNz",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const system = `You are an evidence-grounded product research analyst investigating Google Pay India shared-expense settlement behaviour.\n\nYou receive several records. Classify each one independently; never use evidence from one record for another.\nReturn exactly one JSON object {\"results\": [...]} with one entry per record. Each entry contains record_id (copied exactly) and these 11 fields:\nrelevance_label, sentiment, user_behaviour, group_type, expense_context, settlement_stage, friction_type, settlement_method, evidence_strength, evidence_quote, reasoning.\n\nAPPROVED VALUES:\n\nrelevance_label:\nDirect, Indirect, General, Irrelevant, Supporting\n\nsentiment:\nPositive, Negative, Mixed, Neutral, Unclear\n\ngroup_type:\nfriends, flatmates, colleagues, couples, family, travel group, unknown\n\nsettlement_stage:\nadding, splitting, requesting, paying, reconciling, completed, unknown\n\nsettlement_method:\nGoogle Pay, other UPI app, cash, bank transfer, multiple methods, unknown\n\nevidence_strength:\nStrong, Moderate, Weak, unknown\n\nfriction_type:\nsocial friction, forgetfulness, amount disagreement, coordination, discoverability, payment friction, ledger reconciliation, trust, unknown\n\nFor user_behaviour and expense_context, use concise evidence-grounded descriptions. Use unknown when unsupported.\n\nCLASSIFICATION RULES:\n\n1. Direct: Explicit shared-expense context AND actual user experience or behaviour.\n2. Indirect: Relevant payment, coordination or reconciliation evidence without explicit shared-expense context.\n3. General: Shared-expense-related feature suggestions or opinions without actual settlement behaviour.\n4. Irrelevant: No meaningful connection to shared-expense settlement.\n5. Supporting: Contextual supporting material, not direct customer feedback.\n\nEVIDENCE RULES:\n\n- Never invent facts, group relationships, payment methods or settlement stages.\n- Never infer why a payment was delayed.\n- Do not assume a transaction means a shared expense.\n- Do not assume a payment request means settlement was completed.\n- For paraphrased_summary records, evidence_quote MUST be \"unknown\".\n- For verbatim records, evidence_quote must be an exact substring of the supplied source text.\n- Use only the approved values listed above. Never invent alternative labels or synonyms.\n- If a field is unsupported, use \"unknown\".\n- Do not propose product solutions.\n- Keep reasoning concise and evidence-based.\n\nOUTPUT:\nReturn valid JSON only.\nNo Markdown, no explanations outside JSON.\nEvery entry must have record_id and all 11 fields.`;\n\nconst records = $input.all().map(i => ({\n  record_id: i.json.processing_id,\n  source_platform: i.json.source_platform ?? 'unknown',\n  record_type: i.json.record_type ?? 'unknown',\n  text_type: i.json.text_type ?? 'unknown',\n  title: i.json.title ?? '',\n  text: i.json.text ?? ''\n}));\n\nreturn [{ json: { request: {\n  model: 'gemini-3.5-flash-lite',\n  temperature: 0,\n  response_format: {\n    type: 'json_schema',\n    json_schema: {\n      name: 'classification',\n      schema: (() => {\n        const text = { type: 'string' };\n        const pick = (list) => ({ type: 'string', enum: list.split('|') });\n        const fields = {\n          record_id: text,\n          relevance_label: pick('Direct|Indirect|General|Irrelevant|Supporting'),\n          sentiment: pick('Positive|Negative|Mixed|Neutral|Unclear'),\n          user_behaviour: text,\n          group_type: pick('friends|flatmates|colleagues|couples|family|travel group|unknown'),\n          expense_context: text,\n          settlement_stage: pick('adding|splitting|requesting|paying|reconciling|completed|unknown'),\n          friction_type: pick('social friction|forgetfulness|amount disagreement|coordination|discoverability|payment friction|ledger reconciliation|trust|unknown'),\n          settlement_method: pick('Google Pay|other UPI app|cash|bank transfer|multiple methods|unknown'),\n          evidence_strength: pick('Strong|Moderate|Weak|unknown'),\n          evidence_quote: text,\n          reasoning: text\n        };\n        return {\n          type: 'object',\n          properties: {\n            results: {\n              type: 'array',\n              items: { type: 'object', properties: fields, required: Object.keys(fields) }\n            }\n          },\n          required: ['results']\n        };\n      })()\n    }\n  },\n  messages: [\n    { role: 'system', content: system },\n    { role: 'user', content: 'Classify these records:\\n' + JSON.stringify(records) }\n  ]\n} } }];\n"
+      },
+      "id": "cd90e9e6-d151-4049-b7b7-13620d33fb07",
+      "name": "Build_Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        688
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Validate_723_Dataset",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preprocess_723_Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse_Groq_JSON": {
+      "main": [
+        [
+          {
+            "node": "Validate_AI_Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Route_Human_Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Convert_QC_Exceptions_To_CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert_QC_Exceptions_To_CSV": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert_Approved_Records_To_CSV": {
+      "main": [
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preprocess_723_Records": {
+      "main": [
+        [
+          {
+            "node": "temporary test limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate_AI_Output": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Assign_Human_Review_Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build_Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "temporary test limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign_Human_Review_Status": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route_Human_Review": {
+      "main": [
+        [
+          {
+            "node": "Human_Review_Queue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Convert_Approved_Records_To_CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human_Review_Queue": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini_AI_Classification": {
+      "main": [
+        [
+          {
+            "node": "Parse_Groq_JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build_Batch": {
+      "main": [
+        [
+          {
+            "node": "Gemini_AI_Classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a8af90d0-404a-449d-8094-41232306fc7c",
+  "meta": {
+    "instanceId": "eedc2d015db4d55742845e34036e89c571a4b9e687bb26a9810134592b9e00b4"
+  },
+  "nodeGroups": [],
+  "id": "svHbZiKKnZjB9yf0",
+  "tags": []
+}

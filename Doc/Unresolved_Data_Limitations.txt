@@ -1,0 +1,55 @@
+GOOGLE PAY AI DISCOVERY ENGINE
+UNRESOLVED DATA LIMITATIONS
+
+1. APPROVED SOURCE TRACEABILITY
+
+The 676 Google Play records use one common official app listing URL.
+The URL identifies the app listing, not an individual review.
+
+The one Apple App Store record uses an app-level reviews page URL.
+The URL identifies the app-level reviews area, not an individual review.
+
+Record-level traceability therefore depends on record_id, original_source_id,
+exact original text and publication date. It must not be described as individual
+review permalink traceability.
+
+2. LEGACY PROCESSING STATUS
+
+The 677 approved records retain processing_status=PENDING even though:
+- human_review_status=NOT_REQUIRED
+- ai_status=PARSED
+- qc_status=PASSED
+
+The application now treats PENDING as legacy workflow metadata and uses review status
+plus dataset membership for analytics eligibility.
+
+No source CSV status value was changed during this baseline task.
+
+3. APPLICATION INPUT INTEGRATION
+
+The application loader currently hard-codes:
+GPay_Approved_Research_677_Corrected.csv
+
+The revised provenance file is:
+GPay_Approved_Research_677_Provenance_Documented.csv
+
+The revised file has been validated but is not yet the application's active input.
+Integration requires a later, separately approved implementation step.
+
+4. HUMAN REVIEW QUEUE
+
+All 46 queue records are paraphrased summaries, not verbatim source text.
+Their current URLs are preserved, but they remain pending and must not enter
+approved analytics or AI enrichment until individually reviewed and approved.
+
+5. PUBLIC-EVIDENCE LIMITATION
+
+Public posts over-represent complaints and suppress smoothly settled cases.
+Counts describe the collected corpus, not all Indian users or all Google Pay users.
+
+6. AI AND VALIDATION LIMITATIONS
+
+Golden-set evaluation is not started.
+No Gemini or n8n processing was run.
+No n8n live workflow integration was activated.
+No causal impact on seven-day settlement has been established.

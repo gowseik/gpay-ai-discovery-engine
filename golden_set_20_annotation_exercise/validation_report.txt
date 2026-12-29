@@ -1,0 +1,47 @@
+﻿20-RECORD HUMAN ANNOTATION GOLDEN SET - VALIDATION REPORT
+
+CSV: golden_set_20_human_annotation.csv
+Date window: 29-09-2026 through 29-12-2026 inclusive
+Record count: 
+20
+Unique record IDs: 
+20
+Records outside date window: 
+0
+Missing source or text fields: 
+0
+Records outside approved dataset: 
+0
+Frozen 50-set overlap: 
+0
+Unexpected prefilled human fields: 
+0
+
+SOURCE DISTRIBUTION
+Apple App Store: 1
+Google Play: 19
+
+RELEVANCE DISTRIBUTION
+Human relevance labels: not available until manual annotation
+All 20 human_relevance_label fields: blank
+All 20 human_barrier_presence_label fields: blank
+All 20 human_friction_type fields: blank
+All 20 human_annotation_notes fields: blank
+
+VALIDATION CHECKS
+[PASS] Exactly 20 rows
+[PASS] 20 unique record IDs
+[PASS] Every record is from 29-09-2026 through 29-12-2026
+[PASS] Every record exists in the approved 677-record dataset
+[PASS] Original text is present for every record
+[PASS] Source platform is present for every record
+[PASS] Source URL is present for every record
+[PASS] Publication date is present for every record
+[PASS] No AI prediction or AI-label columns included
+[PASS] Human annotation fields are blank
+[PASS] Frozen 50-record golden-set IDs are excluded
+[PASS] No existing project file was modified
+[PASS] No AI evaluation was run
+
+TRACEABILITY LIMITATION
+Google Play and Apple source URLs are app/listing-level references where individual review permalinks were not captured. Preserve record_id, source metadata and exact original text together for traceability.

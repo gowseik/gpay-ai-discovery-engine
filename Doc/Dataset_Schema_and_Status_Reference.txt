@@ -1,0 +1,106 @@
+GOOGLE PAY AI DISCOVERY ENGINE
+DATASET SCHEMA AND STATUS REFERENCE
+
+APPROVED DATASET
+
+Expected count: 677
+Required identity fields:
+- record_id
+- original_source_id
+- source_platform
+- source_url
+- source_reference_type
+- source_traceability_note
+- published_at
+- text
+- text_type
+
+Eligibility fields:
+- human_review_status
+- human_review_required
+- qc_status
+- ai_status
+- processing_status
+
+Approved eligibility rule:
+The record must be in the separate approved dataset and
+human_review_status must be NOT_REQUIRED, APPROVED or CORRECTED.
+
+Provenance values observed:
+- official_app_listing_url
+- app_reviews_page_url
+
+human_review_status values observed:
+- NOT_REQUIRED: 677
+
+processing_status values observed:
+- PENDING: 677
+
+AI/QC values observed:
+- ai_status=PARSED: 677
+- qc_status=PASSED: 677
+
+HUMAN REVIEW QUEUE
+
+Expected count: 46
+Required identity fields:
+- record_id
+- source_platform
+- source_url
+- published_at
+- text
+- text_type
+
+Queue eligibility rule:
+Queue records are never eligible for approved analytics until a human explicitly
+approves or corrects them and records are promoted into an approved review export.
+
+human_review_status values observed:
+- PENDING_REVIEW: 46
+
+processing_status values observed:
+- PENDING: 46
+
+review_decision values observed:
+- PENDING: 46
+
+text_type values observed:
+- paraphrased_summary: 46
+
+STATUS MODEL
+
+Workflow processing status:
+- PENDING: legacy or initial processing state
+- PROCESSING: workflow actively running
+- COMPLETED: workflow run completed
+- FAILED: workflow run failed
+
+Workflow processing status describes execution only.
+It does not determine analytical approval or human review eligibility.
+
+Human review status:
+- NOT_REQUIRED: no human review trigger
+- PENDING_REVIEW: awaiting human review
+- APPROVED: human approved the existing label or evidence
+- CORRECTED: human changed the label or evidence
+- REJECTED: human rejected the record
+
+Human review status determines whether a record is eligible for approved analytics.
+
+QC status:
+- PASSED: technical evidence/QC validation passed
+- REVIEW_REQUIRED or FAILED: review or correction required
+
+QC status is separate from final human approval.
+
+COMBINED CORPUS
+
+Approved dataset: 677
+Human Review Queue: 46
+Combined corpus: 723
+
+Combined corpus rule:
+- no ID overlap
+- no duplicate IDs
+- all rows retained exactly once
+- queue records remain separate until explicit human review and approved promotion

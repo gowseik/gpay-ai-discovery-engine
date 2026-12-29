@@ -1,0 +1,153 @@
+GOOGLE PAY AI DISCOVERY ENGINE
+FINAL DATASET RECONCILIATION REPORT
+Date: 25 December 2026
+
+1. BASELINE INPUTS
+
+Approved dataset:
+C:\Users\GowseikVadivel\Downloads\GPay_Approved_Research_677_Provenance_Documented.csv
+Rows: 677
+
+Human Review Queue:
+C:\Users\GowseikVadivel\Downloads\GPay_Human_Review_Queue.csv
+Rows: 46
+
+Workspace queue copy:
+C:\Gpay AI Discovery Engine\Gpay NL - Grdauation Project\AI Discovery Engine Workflows and Documents\GPay_Human_Review_Queue-46.csv
+
+The Downloads queue and workspace queue are byte-for-byte identical
+(SHA-256: 0d58bd79201ee8f4ab45496585f3be4d02bd96a8d3ac1b6b3c91b6d05cc7b8a2).
+
+QC exceptions file:
+C:\Gpay AI Discovery Engine\Gpay NL - Grdauation Project\AI Discovery Engine Workflows and Documents\GPay_QC_Exceptions_Pilot_RD042.csv
+Data rows: 0
+
+2. APPROVED DATASET
+
+Record count: 677
+Unique record IDs: 677
+Duplicate record IDs: 0
+Missing record IDs: 0
+Missing original source IDs: 0
+Duplicate original source IDs: 0
+Missing original text: 0
+Missing publication dates: 0
+Missing source URLs: 0
+Missing provenance type: 0
+Missing provenance traceability note: 0
+
+Source platform distribution:
+- Google Play: 676
+- Apple App Store: 1
+
+Distinct source URLs by platform:
+- Google Play: 1
+- Apple App Store: 1
+
+Google Play source:
+https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.paisa.user&hl=en_IN
+
+Apple App Store source:
+https://itunes.apple.com/us/review?id=1193357041&type=Purple%20Software
+
+Provenance types:
+- official_app_listing_url: 676
+- app_reviews_page_url: 1
+
+The Google Play URL is a common official app listing URL, not an individual-review permalink.
+The Apple URL is an app-level reviews page reference, not an individual-review permalink.
+No individual review URL was fabricated.
+
+Approved eligibility:
+- human_review_status=NOT_REQUIRED: 677
+- human_review_required=false: 677
+- ai_status=PARSED: 677
+- qc_status=PASSED: 677
+- processing_status=PENDING: 677
+
+Processing status PENDING is treated as legacy workflow-state metadata because AI status
+is PARSED and QC status is PASSED. It does not override human_review_status or remove records
+from approved eligibility.
+
+3. HUMAN REVIEW QUEUE
+
+Record count: 46
+Unique record IDs: 46
+Duplicate record IDs: 0
+Missing record IDs: 0
+Missing source URLs: 0
+Unique source URLs: 46
+Missing original text: 0
+Missing publication dates: 0
+Platform distribution:
+- Reddit: 45
+- Medium: 1
+Text type:
+- paraphrased_summary: 46
+
+Queue status:
+- human_review_status=PENDING_REVIEW: 46
+- processing_status=PENDING: 46
+- review_decision=PENDING: 46
+- human_review_required=true: 46
+
+All 45 Reddit records have individual Reddit URLs.
+The Medium record has an individual source URL.
+No queue record has been approved or rejected during this baseline task.
+
+4. COMBINED CORPUS
+
+Approved rows: 677
+Queue rows: 46
+Combined rows: 723
+Combined unique record IDs: 723
+Duplicate IDs across combined corpus: 0
+Approved/queue ID overlap: 0
+Exactly accounted for 723: YES
+
+5. APPLICATION RECONCILIATION
+
+Pulse:
+- Displays 723 total, 677 approved/eligible, 46 pending and 0 QC exceptions.
+- Uses human_review_status and dataset membership for analytics eligibility.
+- Does not use processing_status=PENDING as an approval rejection.
+- Displays public-feedback and provenance limitations.
+
+Discover:
+- Searches only snapshot.eligible, which contains approved records.
+- Excludes queue records.
+- Displays original text, classification rationale and source reference.
+
+Decide:
+- Uses approved Direct, Indirect and Supporting records as the core denominator.
+- Pending records are excluded.
+- The Evidence Log and Accuracy Check are available but remain empty or upload-based.
+
+Review:
+- Displays the 46 pending queue records separately.
+- Supports approve, correct and reject decisions.
+- Requires reviewer, reason and source verification for approval or correction.
+- Exports decisions separately; it does not mutate source CSVs.
+
+6. TEST RESULTS
+
+Complete offline unittest suite: 40 tests passed.
+Python compilation: passed.
+Streamlit smoke tests: Pulse, Discover, Decide and Review passed with no exceptions.
+No Gemini or n8n call was made.
+No source CSV was modified.
+
+7. DATA-QUALITY GATE RECOMMENDATION
+
+The dataset reconciliation itself passes:
+- counts
+- unique IDs
+- combined corpus uniqueness
+- source metadata presence
+- queue isolation
+- status semantics
+
+The gate is not marked passed automatically because the revised provenance CSV is not
+yet the filename loaded by the application. The loader currently hard-codes
+GPay_Approved_Research_677_Corrected.csv. Human approval is required before that integration
+is considered complete and before AI enrichment begins.
